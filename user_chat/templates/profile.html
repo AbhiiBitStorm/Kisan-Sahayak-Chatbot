@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }}'s Profile</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+        :root {
+            --body-bg: #f8f9fa; --card-bg: #ffffff; --primary-color: #007bff;
+            --text-dark: #212529; --text-light: #6c757d; --border-color: #dee2e6;
+            --font-family: 'Nunito', sans-serif;
+        }
+        body {
+            font-family: var(--font-family); background-color: var(--body-bg);
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;
+        }
+        .profile-card {
+            background: var(--card-bg); width: 100%; max-width: 400px; padding: 40px;
+            border-radius: 24px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+            text-align: center; animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .avatar {
+            width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px auto;
+            display: flex; justify-content: center; align-items: center; color: white;
+            font-size: 50px; font-weight: 700; background-color: var(--primary-color);
+        }
+        .username { font-size: 28px; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+        .email { font-size: 16px; color: var(--text-light); margin-bottom: 30px; }
+        .divider { border: 0; height: 1px; background-color: var(--border-color); margin-bottom: 30px; }
+        .actions { display: flex; flex-direction: column; gap: 15px; }
+        .action-btn {
+            display: inline-block; text-decoration: none; padding: 15px; border-radius: 12px;
+            font-weight: 600; font-size: 16px; transition: all 0.3s ease;
+        }
+        .action-btn:hover { transform: translateY(-3px); }
+        .change-password-btn { background-color: var(--primary-color); color: white; }
+        .change-password-btn:hover { box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3); }
+        .back-to-chat-btn { background-color: #e9ecef; color: var(--text-dark); }
+        .back-to-chat-btn:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
+        .messages p { text-align: center; margin-bottom: 20px; padding: 10px; border-radius: 8px; color: #28a745; background-color: #e9f7ef; }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <div class="avatar" id="user-avatar"></div>
+        <h1 class="username">{{ user.username }}</h1>
+        <p class="email">{{ user.email|default:"No email provided" }}</p>
+        <hr class="divider">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="actions">
+            <a href="{% url 'change_password_page' %}" class="action-btn change-password-btn">Change Password</a>
+            <a href="{% url 'chat_page' %}" class="action-btn back-to-chat-btn">Back to Chat</a>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const username = "{{ user.username }}";
+            const avatar = document.getElementById('user-avatar');
+            const initial = username.charAt(0).toUpperCase();
+            avatar.textContent = initial;
+            const colors = ['#007bff', '#6f42c1', '#e83e8c', '#dc3545', '#fd7e14', '#28a745', '#20c997', '#17a2b8'];
+            let hash = 0;
+            for (let i = 0; i < username.length; i++) { hash = username.charCodeAt(i) + ((hash << 5) - hash); }
+            const colorIndex = Math.abs(hash % colors.length);
+            avatar.style.backgroundColor = colors[colorIndex];
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖The Smart Saathi🌾</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+        :root {
+            --body-bg: #f8f9fa;
+            --chat-bg: #ffffff;
+            --user-bubble-bg: #007bff;
+            --bot-bubble-bg: #e9ecef;
+            --text-color-light: #ffffff;
+            --text-color-dark: #212529;
+            --border-color: #dee2e6;
+            --font-family: 'Nunito', sans-serif;
+            --primary-color: #007bff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--body-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 10px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 700px;
+            height: 95vh;
+            background: var(--chat-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 20px;
+            background-color: var(--chat-bg);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            position: relative;
+        }
+
+        header h2 {
+            font-weight: 700;
+            color: var(--text-color-dark);
+        }
+
+        .header-links {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 15px;
+        }
+        
+        .header-links a, .logout-btn {
+            text-decoration: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: var(--font-family);
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .profile-link { background-color: #28a745; }
+        .logout-btn { background-color: #dc3545; }
+        .profile-link:hover { background-color: #218838; }
+        .logout-btn:hover { background-color: #c82333; }
+
+
+        #chatbox {
+            flex-grow: 1;
+            padding: 30px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        #chatbox::-webkit-scrollbar { width: 6px; }
+        #chatbox::-webkit-scrollbar-track { background: transparent; }
+        #chatbox::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 10px; }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            max-width: 80%;
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        .bot-message { align-self: flex-start; }
+        .user-message { align-self: flex-end; flex-direction: row-reverse; }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--bot-bubble-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 1.2em;
+        }
+
+        .user-message .avatar { background-color: var(--user-bubble-bg); color: var(--text-color-light); }
+
+        .text-bubble {
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .bot-message .text-bubble {
+            background-color: var(--bot-bubble-bg);
+            color: var(--text-color-dark);
+            border-bottom-left-radius: 5px;
+        }
+        .user-message .text-bubble {
+            background-color: var(--user-bubble-bg);
+            color: var(--text-color-light);
+            border-bottom-right-radius: 5px;
+        }
+        
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--chat-bg);
+        }
+        
+        #chat-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex-grow: 1;
+            border: 1px solid var(--border-color);
+            background: var(--body-bg);
+            border-radius: 25px;
+            padding: 15px 20px;
+            font-size: 1em;
+            outline: none;
+            resize: none;
+            max-height: 120px;
+            font-family: var(--font-family);
+        }
+        
+        #sendBtn {
+            background-color: var(--user-bubble-bg);
+            border: none;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        #sendBtn svg { width: 24px; height: 24px; fill: white; }
+
+        /* Suggestion Buttons Styling */
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 10px;
+            margin-left: 55px; /* Avatar ki width + gap */
+            animation: slideInUp 0.4s ease-out;
+        }
+        .chip {
+            background-color: var(--chat-bg);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .chip:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .chip.disabled {
+            background-color: #e9ecef;
+            color: #adb5bd;
+            border-color: #dee2e6;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <header>
+            <h2>🤖The Smart Saathi🌾</h2>
+            <div class="header-links">
+                <a href="{% url 'profile_page' %}" class="profile-link">Profile</a>
+                <form class="logout-form" action="{% url 'logout_page' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <main id="chatbox">
+            {% for message in chat_history %}
+                <div class="message user-message">
+                    <div class="avatar">Y</div>
+                    <div class="text-bubble">{{ message.user_message }}</div>
+                </div>
+                <div class="message bot-message">
+                    <div class="avatar">B</div>
+                    <div class="text-bubble">{{ message.bot_response|safe }}</div>
+                </div>
+            {% endfor %}
+            </main>
+
+        <div class="chat-input-container">
+            <form id="chat-form">
+                <textarea id="userInput" placeholder="Ask a question or choose an option..." required rows="1"></textarea>
+                <button type="submit" id="sendBtn" title="Send">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const chatbox = document.getElementById('chatbox');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('userInput');
+
+        // Function to add a message bubble
+        function addMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `
+                <div class="avatar">${sender === 'user' ? 'Y' : 'B'}</div>
+                <div class="text-bubble">${text}</div>
+            `;
+            chatbox.appendChild(messageDiv);
+            chatbox.scrollTo({ top: chatbox.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Function to add suggestion chips
+        function showSuggestions(options) {
+            const chipsContainer = document.createElement('div');
+            chipsContainer.className = 'suggestion-chips';
+            for (const [text, next_state] of Object.entries(options)) {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.textContent = text;
+                chip.dataset.nextState = next_state; // Store next state for backend
+                chipsContainer.appendChild(chip);
+            }
+            chatbox.appendChild(chipsContainer);
+            chatbox.scrollTo({ top: chatbox.scrollHeight, behavior: 'smooth' });
+        }
+        
+        // Function to call backend
+        function getBotReply(message) {
+             fetch("{% url 'get_bot_response' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ 'message': message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const messageText = data.answer || data.prompt;
+                if (messageText) {
+                    addMessage('bot', messageText);
+                }
+                if (data.options) {
+                    showSuggestions(data.options);
+                }
+            })
+            .catch(error => {
+                addMessage('bot', 'Oops! Something went wrong. Please try again.');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Handle text input form submission
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userMessage = userInput.value.trim();
+            if (!userMessage) return;
+
+            // Remove any existing suggestion chips
+            const existingChips = chatbox.querySelector('.suggestion-chips');
+            if (existingChips) existingChips.remove();
+
+            addMessage('user', userMessage);
+            userInput.value = "";
+            getBotReply(userMessage);
+        });
+
+        // Handle clicks on suggestion chips
+        chatbox.addEventListener('click', function(e) {
+            if (e.target.classList.contains('chip') && !e.target.classList.contains('disabled')) {
+                const chip = e.target;
+                const nextState = chip.dataset.nextState;
+                const chipText = chip.textContent;
+
+                // Disable all chips in the same container
+                chip.parentElement.querySelectorAll('.chip').forEach(c => c.classList.add('disabled'));
+
+                if (nextState !== '__custom__') {
+                    addMessage('user', chipText); // Show what user clicked
+                    getBotReply(nextState); // Send the state key to backend
+                } else {
+                    // Just focus on the input field if "Ask something else" is clicked
+                    userInput.focus();
+                }
+            }
+        });
+
+        // Initial load
+        window.onload = () => {
+            chatbox.scrollTop = chatbox.scrollHeight;
+            // Start conversation if chat history is empty
+            const chatHistoryExists = {{ chat_history|length|yesno:"true,false" }};
+            if (!chatHistoryExists) {
+                getBotReply('__start__');
+
+            }
+        };
+
+        // Auto-resize textarea
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = `${userInput.scrollHeight}px`;
+        });
+        
+        // Send message with Enter key
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.requestSubmit();
+            }
+        });
+    </script>
+</body>
+</html>
